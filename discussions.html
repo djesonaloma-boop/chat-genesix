@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Discussions - GENESIX</title>
+<link rel="stylesheet" href="backend/CSS/genesix-style.css">
+<style>
+.wrap{max-width:700px;margin:auto;padding:0 16px 110px}
+.search{width:100%;padding:15px 16px;border-radius:14px;border:1px solid var(--line);background:var(--panel);color:var(--text);outline:none;margin:10px 0 18px}
+.tabs{display:flex;gap:8px;margin-bottom:16px}.tab{flex:1;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--text);font-weight:700;cursor:pointer}.tab.active{background:linear-gradient(110deg,#7655ff,#10c6b5);color:#fff;border:0}
+.userCard{display:flex;gap:14px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px;cursor:pointer;backdrop-filter:blur(10px)}
+.avatar{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-size:24px;flex-shrink:0;background:linear-gradient(135deg,#7655ff,#09cdb5);color:#fff;font-weight:900}
+.dot{width:11px;height:11px;border-radius:50%;background:#12d6b4;border:2px solid var(--bg);position:absolute;bottom:2px;right:2px}
+.bottomNav{position:fixed;bottom:0;left:0;right:0;background:var(--panel);backdrop-filter:blur(16px);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:12px 0 calc(12px + env(safe-area-inset-bottom));z-index:50}
+.bottomNav a{text-decoration:none;font-size:22px;text-align:center;color:var(--text)}.bottomNav a small{display:block;font-size:10px}
+</style>
+</head>
+<body>
+<div class="background"><i></i><i></i><i></i></div><div class="grid-bg"></div>
+<header><div class="logo"><div class="logo-icon">💬</div>GENE<span>SIX</span></div><button class="theme-btn" id="themeBtn"><span id="themeIcon">🌙</span><span id="themeLabel">Mode bleu nuit</span></button></header>
+<div class="wrap">
+<h2 style="font-size:22px">Salut, <span id="helloName" style="color:var(--accent2)">...</span> 👋</h2>
+<input class="search" id="searchInput" placeholder="🔍 Rechercher un ami...">
+<div class="tabs"><button class="tab active">💬 Discussions</button><button class="tab" onclick="location.href='story.html'">📸 Stories</button><button class="tab" onclick="location.href='profil.html'">👤 Profil</button></div>
+<div id="userList"></div>
+<div style="text-align:center;color:var(--muted);font-size:12px;margin-top:20px">GENESIX - Kinshasa 🇨🇩</div>
+</div>
+<div class="bottomNav"><a href="discussions.html">💬<small>Discussions</small></a><a href="story.html">📸<small>Story</small></a><a href="appel.html">📞<small>Appel</small></a><a href="profil.html">👤<small>Profil</small></a><a href="parametres.html">⚙️<small>Réglages</small></a></div>
+<script type="module">
+import { requireAuth } from "./api/auth.js";
+import { getLocalUser } from "./api/storage.js";
+import { db } from "./backend/firebase.js";
+import { collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+await requireAuth();
+const me=getLocalUser(); document.getElementById("helloName").textContent=me?.name?.split(" ")[0]||"Ami";
+const snap=await getDocs(collection(db,"users"));
+const users=snap.docs.map(d=>({id:d.id,...d.data()})).filter(u=>u.id!==me?.id);
+const list=document.getElementById("userList");
+const render=(arr)=>{ list.innerHTML=arr.map(u=>`<div class="userCard" onclick="location.href='conversation.html?id=${u.id}&name=${encodeURIComponent(u.name||'Ami')}'"><div style="position:relative"><div class="avatar">${(u.name||'?')[0]}</div>${u.online?'<div class="dot"></div>':''}</div><div style="flex:1"><b>${u.name||'Utilisateur'}</b><br><small style="color:var(--muted)">${u.city||''} • ${u.online?'En ligne 🟢':'Hors ligne'}</small></div><div style="font-size:20px">›</div></div>`).join("") || "<p style='text-align:center;color:var(--muted)'>Aucun utilisateur pour l'instant. Invite tes amis !</p>"; };
+render(users);
+document.getElementById("searchInput").addEventListener("input",(e)=>{ const q=e.target.value.toLowerCase(); render(users.filter(u=>(u.name||"").toLowerCase().includes(q))); });
+</script><script type="module" src="JS/Genesix-logique.js"></script>
+</body></html>
