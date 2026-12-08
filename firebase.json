@@ -1,0 +1,4 @@
+{
+  "hosting": { "public": "public" },
+  "firestore": { "rules": "database/firestore.rules", "indexes": "database/firestore.indexes.json" }
+}
