@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inscription - GENESIX</title>
+<link rel="stylesheet" href="backend/CSS/genesix-style.css">
+<style>
+.wrap{max-width:480px;margin:10px auto;padding:0 18px 40px}
+.cardBox{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:28px;backdrop-filter:blur(16px);box-shadow:0 20px 50px var(--shadow)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.phoneRow{display:flex;gap:10px}.phoneRow select{width:110px}
+</style>
+</head>
+<body>
+<div class="background"><i></i><i></i><i></i></div><div class="grid-bg"></div>
+<header><div class="logo"><div class="logo-icon">💬</div>GENE<span>SIX</span></div><button class="theme-btn" id="themeBtn"><span id="themeIcon">🌙</span><span id="themeLabel">Mode bleu nuit</span></button></header>
+<div class="wrap"><div class="cardBox">
+<h2 style="text-align:center">Crée ton compte 🚀</h2><p style="text-align:center;color:var(--muted);font-size:13px;margin:8px 0 20px">Rejoins GENESIX, c'est gratuit</p>
+<div id="msg" class="message"></div>
+<div class="grid2"><div class="field"><label>Prénom</label><input id="firstName" placeholder="Jason"></div><div class="field"><label>Nom</label><input id="lastName" placeholder="Aloma"></div></div>
+<div class="field"><label>Email</label><input id="email" type="email" placeholder="jason@gmail.com"></div>
+<div class="field"><label>Mot de passe (min 6)</label><input id="password" type="password" placeholder="••••••••"></div>
+<div class="field"><label>Téléphone</label><div class="phoneRow"><select id="countryCode"><option value="+243">🇨🇩 +243</option><option value="+33">🇫🇷 +33</option><option value="+32">🇧🇪 +32</option><option value="+1">🇺🇸 +1</option></select><input id="phone" placeholder="810 000 000"></div></div>
+<div class="grid2"><div class="field"><label>Pays</label><input id="country" value="RDC"></div><div class="field"><label>Ville</label><input id="city" value="Kinshasa"></div></div>
+<div class="grid2"><div class="field"><label>Sexe</label><select id="gender"><option value="Homme">Homme</option><option value="Femme">Femme</option></select></div><div class="field"><label>Date de naissance</label><input id="birthDate" type="date"></div></div>
+<button class="submit" id="regBtn">Créer mon compte →</button>
+<p style="text-align:center;font-size:13px;margin-top:15px">Déjà un compte ? <a href="login.html" style="color:var(--accent2);font-weight:700;text-decoration:none">Se connecter</a></p>
+</div></div>
+<script type="module">
+import { register, friendlyError } from "./api/auth.js";
+import { getAge } from "./lib/genisix-general.js";
+const msg=document.getElementById("msg");
+document.getElementById("regBtn").onclick=async()=>{
+  const data={ firstName:document.getElementById("firstName").value.trim(), lastName:document.getElementById("lastName").value.trim(), email:document.getElementById("email").value.trim(), password:document.getElementById("password").value, phone:document.getElementById("phone").value.trim(), country:document.getElementById("country").value.trim(), city:document.getElementById("city").value.trim(), gender:document.getElementById("gender").value, birthDate:document.getElementById("birthDate").value, countryCode:document.getElementById("countryCode").value };
+  if(!data.firstName||!data.lastName||!data.email||!data.password){ msg.className="message error"; msg.textContent="Remplis tous les champs"; return; }
+  if(getAge(data.birthDate)<13){ msg.className="message error"; msg.textContent="Tu dois avoir au moins 13 ans"; return; }
+  document.getElementById("regBtn").disabled=true; document.getElementById("regBtn").textContent="Création...";
+  try{ await register(data); location.href="discussions.html"; }catch(e){ msg.className="message error"; msg.textContent=friendlyError(e); document.getElementById("regBtn").disabled=false; document.getElementById("regBtn").textContent="Créer mon compte →"; }
+};
+</script><script type="module" src="JS/Genesix-logique.js"></script>
+</body></html>
