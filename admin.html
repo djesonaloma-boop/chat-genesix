@@ -1,0 +1,36 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Admin - GENESIX</title><link rel="stylesheet" href="backend/CSS/genesix-style.css"></head>
+<body><header><div class="logo">👑 GENESIX ADMIN</div><a href="discussions.html">← Retour</a></header>
+<main style="max-width:800px;margin:auto;padding:15px">
+<h2 id="adminTitle">Vérification...</h2>
+<div id="adminContent" style="display:none">
+<div style="display:flex;gap:10px;margin:15px 0"><div style="flex:1;background:var(--panel);padding:15px;border-radius:12px;text-align:center"><b id="totalUsers">0</b><br>Utilisateurs</div><div style="flex:1;background:var(--panel);padding:15px;border-radius:12px;text-align:center"><b id="onlineUsers">0</b><br>En ligne</div></div>
+<input id="searchUser" placeholder="Rechercher un utilisateur..." style="width:100%;padding:14px;border-radius:12px;border:1px solid var(--line);margin-bottom:10px">
+<div id="usersList"></div>
+<button class="submit" id="logoutAdmin" style="background:#ff4757;margin-top:15px">Déconnexion Admin</button>
+</div>
+<p id="notAdmin" style="display:none;color:#ff8999">⛔ Tu n'es pas admin. Seul Jason Aloma a accès.</p>
+</main>
+<script type="module">
+import { requireAuth, logout } from "./api/auth.js";
+import { getLocalUser } from "./api/storage.js";
+import { db } from "./backend/firebase.js";
+import { isAdmin } from "./backend/admin-config.js";
+import { collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+await requireAuth();
+const me = getLocalUser();
+if(!isAdmin(me?.email)){
+  document.getElementById("adminTitle").textContent = "Accès refusé";
+  document.getElementById("notAdmin").style.display = "block";
+} else {
+  document.getElementById("adminTitle").textContent = "Bienvenue Boss " + me.name + " 👑";
+  document.getElementById("adminContent").style.display = "block";
+  const snap = await getDocs(collection(db, "users"));
+  const users = snap.docs.map(d=>({id:d.id, ...d.data()}));
+  document.getElementById("totalUsers").textContent = users.length;
+  document.getElementById("onlineUsers").textContent = users.filter(u=>u.online).length;
+  const render = (list)=>{ document.getElementById("usersList").innerHTML = list.map(u=>`<div style="display:flex;justify-content:space-between;background:var(--panel);padding:12px;border-radius:12px;margin-bottom:8px"><span><b>${u.name||"?"}</b><br><small>${u.email||""} - ${u.city||""}</small></span><span>${u.online?"🟢":"⚫"} ${u.points||0} pts</span></div>`).join(""); };
+  render(users);
+  document.getElementById("searchUser").addEventListener("input", (e)=>{ const q=e.target.value.toLowerCase(); render(users.filter(u=>(u.name||"").toLowerCase().includes(q)||(u.email||"").toLowerCase().includes(q))); });
+}
+document.getElementById("logoutAdmin").onclick = async()=>{ await logout(); location.href="login.html"; };
+</script><script type="module" src="JS/Genesix-logique.js"></script></body></html>
