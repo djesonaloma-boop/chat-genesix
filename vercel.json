@@ -1,10 +1,16 @@
-// vercel.json
 {
-  "version": 2,
-  "builds": [{ "src": "backend/app.js", "use": "@vercel/node" }],
-  "routes": [
-    { "src": "/api/(.*)", "dest": "/backend/app.js" },
-    { "src": "/(.*)", "dest": "/$1" }
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "rewrites": [
+    { "source": "/(.*)", "destination": "/$1" }
   ],
-  "cleanUrls": true
+  "headers": [
+    {
+      "source": "/(.*)",
+      "value": [
+        { "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate" }
+      ],
+      "key": "Cache-Control"
+    }
+  ]
 }
