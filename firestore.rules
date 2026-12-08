@@ -1,0 +1,45 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function connecte() { return request.auth != null; }
+
+    match /users/{uid} {
+      allow read: if connecte();
+      allow create, update: if connecte() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['nom', 'bio', 'creeLe'])
+        && request.resource.data.nom is string
+        && request.resource.data.nom.size() <= 50
+        && request.resource.data.get('bio', '') is string
+        && request.resource.data.get('bio', '').size() <= 150;
+    }
+
+    match /chats/{chatId} {
+      allow get: if connecte() && request.auth.uid in chatId.split('_');
+      allow create, update: if connecte()
+        && request.auth.uid in chatId.split('_')
+        && request.resource.data.keys().hasOnly(['membres'])
+        && request.resource.data.membres == chatId.split('_');
+
+      match /messages/{messageId} {
+        allow read: if connecte() && request.auth.uid in chatId.split('_');
+        allow create: if connecte() && request.auth.uid in chatId.split('_')
+          && request.resource.data.keys().hasOnly(['texte', 'auteur', 'creeLe'])
+          && request.resource.data.auteur == request.auth.uid
+          && request.resource.data.texte is string
+          && request.resource.data.texte.size() <= 1000
+          && request.resource.data.creeLe == request.time;
+      }
+    }
+
+    match /stories/{storyId} {
+      allow read: if connecte();
+      allow create: if connecte()
+        && request.resource.data.keys().hasOnly(['texte', 'nom', 'auteur', 'creeLe'])
+        && request.resource.data.auteur == request.auth.uid
+        && request.resource.data.nom == get(/databases/$(database)/documents/users/$(request.auth.uid)).data.nom
+        && request.resource.data.texte is string
+        && request.resource.data.texte.size() <= 200
+        && request.resource.data.creeLe == request.time;
+    }
+  }
+}
