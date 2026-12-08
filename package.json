@@ -1,9 +1,0 @@
-{
-  "name": "genesix",
-  "version": "5.0.0",
-  "description": "GENESIX - Par Jason Aloma",
-  "type": "module",
-  "scripts": {
-    "start": "echo GENESIX static - pas de serveur"
-  }
-}
