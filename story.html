@@ -1,30 +1,18 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Story - GENESIX</title>
-<link rel="stylesheet" href="backend/CSS/genesix-style.css">
-<style>
-.wrap{max-width:600px;margin:auto;padding:0 16px 100px}
-.storyCircle{width:70px;height:70px;border-radius:50%;padding:3px;background:linear-gradient(135deg,#7655ff,#09cdb5,#ff5c8a);display:inline-block;cursor:pointer;margin-right:10px}
-.storyCircle img,.storyCircle div{width:100%;height:100%;border-radius:50%;background:var(--panel);display:grid;place-items:center;font-size:26px;border:3px solid var(--bg)}
-.uploadBox{border:2px dashed var(--line);border-radius:18px;padding:25px;text-align:center;background:var(--panel);margin:15px 0;cursor:pointer}
-</style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GENESIX - Statuts</title>
+<link rel="stylesheet" href="css/genesix-style.css">
 </head>
 <body>
-<div class="background"><i></i><i></i><i></i></div><div class="grid-bg"></div>
-<header><div class="logo"><div class="logo-icon">📸</div>GENE<span>SIX</span> Story</div><a href="discussions.html" style="color:var(--text);text-decoration:none">← Retour</a></header>
-<div class="wrap">
-<div style="overflow-x:auto;white-space:nowrap;padding:10px 0"><div class="storyCircle"><div>➕</div></div><div class="storyCircle"><div>👤</div></div><div class="storyCircle"><div>🎉</div></div><div class="storyCircle"><div>🌍</div></div></div>
-<label class="uploadBox" for="storyFile">📸 <b>Ajouter une Story</b><br><small style="color:var(--muted)">Clique pour choisir photo / vidéo</small><input type="file" id="storyFile" accept="image/*,video/*" hidden></label>
-<div id="storyPreview"></div>
-<button class="submit" id="postStory">Publier ma Story →</button>
-<h3 style="margin:25px 0 12px">Stories récentes</h3>
-<div id="stories" style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><div style="background:linear-gradient(180deg,#7655ff,#09cdb5);border-radius:16px;padding:30px 15px;text-align:center;color:#fff"><b>Jason</b><br><small>Kinshasa 🇨🇩</small></div><div style="background:linear-gradient(180deg,#ff5c8a,#ffb84d);border-radius:16px;padding:30px 15px;text-align:center;color:#fff"><b>Amie</b><br><small>Story du jour</small></div></div>
-</div>
-<script type="module">
-import { requireAuth } from "./api/auth.js"; await requireAuth();
-document.getElementById("storyFile").onchange=(e)=>{ const f=e.target.files[0]; if(!f)return; const url=URL.createObjectURL(f); document.getElementById("storyPreview").innerHTML=`<img src="${url}" style="width:100%;border-radius:16px;margin-bottom:12px">`; };
-document.getElementById("postStory").onclick=()=>alert("Story publiée ✅ - Bravo !");
-</script><script type="module" src="JS/Genesix-logique.js"></script>
-</body></html>
+<header>GENESIX</header>
+<main>
+<h1>Statuts</h1>
+<form id="form"><input id="texte" placeholder="Ton statut" maxlength="200" required><button>Publier</button></form><div id="liste"></div><p id="message"></p>
+</main>
+<nav><a href="discussions.html">Discussions</a><a href="story.html">Statuts</a><a href="appel.html">Appels</a><a href="profil.html">Profil</a><a href="parametres.html">Réglages</a></nav>
+<script type="module" src="JS/pages/story.js"></script>
+</body>
+</html>
